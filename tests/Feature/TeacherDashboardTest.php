@@ -31,14 +31,14 @@ class TeacherDashboardTest extends TestCase
         $otherTeacher = User::factory()->create(['role' => 'teacher', 'student_id' => null, 'employee_id' => 'TCH-002']);
         $student = User::factory()->create();
         $otherStudent = User::factory()->create();
-        $classroom = Classroom::factory()->create(['teacher_id' => $teacher->id, 'subject_name' => 'Database Systems']);
-        $otherClassroom = Classroom::factory()->create(['teacher_id' => $otherTeacher->id, 'subject_name' => 'Hidden Classroom']);
+        $classroom = Classroom::factory()->create(['teacher_id' => $teacher->id, 'name' => 'Database Classroom']);
+        $otherClassroom = Classroom::factory()->create(['teacher_id' => $otherTeacher->id, 'name' => 'Hidden Classroom']);
         Enrollment::factory()->create(['classroom_id' => $classroom->id, 'student_id' => $student->id, 'status' => 'approved']);
         Enrollment::factory()->create(['classroom_id' => $otherClassroom->id, 'student_id' => $otherStudent->id, 'status' => 'approved']);
 
         $this->actingAs($teacher)->get(route('teacher.dashboard'))
             ->assertOk()
-            ->assertSee('Database Systems')
+            ->assertSee('Database Classroom')
             ->assertDontSee('Hidden Classroom');
     }
 }

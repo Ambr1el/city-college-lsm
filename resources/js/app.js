@@ -66,9 +66,8 @@ document.addEventListener('DOMContentLoaded', () => {
         event.preventDefault();
         const data = new FormData(classroomForm);
         const preview = document.querySelector('[data-classroom-preview]');
-        const joiningCode = `${String(data.get('subject_code')).replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 5)}-DEMO`;
-        preview.querySelector('[data-preview-code]').textContent = data.get('subject_code');
-        preview.querySelector('[data-preview-name]').textContent = data.get('subject_name');
+        const joiningCode = `${String(data.get('name')).replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 5)}-DEMO`;
+        preview.querySelector('[data-preview-name]').textContent = data.get('name');
         preview.querySelector('[data-preview-meta]').textContent = `${data.get('section')} · ${data.get('semester')} · AY ${data.get('academic_year')}`;
         preview.querySelector('[data-preview-description]').textContent = data.get('classroom_description');
         preview.querySelector('[data-preview-join]').textContent = joiningCode;

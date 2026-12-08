@@ -104,6 +104,6 @@ class AuthenticationAndClassroomWorkflowTest extends TestCase
     /** @return array<string, string> */
     private function classroomData(): array
     {
-        return ['subject_name' => 'Web Development', 'subject_code' => 'IT 204', 'subject_description' => 'Web foundations.', 'section' => 'BSIT 2A', 'academic_year' => '2026–2027', 'semester' => 'First semester', 'class_schedule' => 'Tue/Thu 10:30 AM', 'description' => 'Classroom expectations.'];
+        return ['name' => 'BSIT 2A Classroom', 'section' => 'BSIT 2A', 'academic_year' => '2026–2027', 'semester' => 'First semester', 'class_schedule' => 'Tue/Thu 10:30 AM', 'description' => 'Classroom expectations.'];
     }
 }
