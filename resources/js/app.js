@@ -1,21 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const loginRole = document.getElementById('login-role');
-    const loginIdInput = document.querySelector('[data-login-id-input]');
-    const loginIdLabel = document.querySelector('[data-login-id-label]');
-    const roleLabels = { student: 'Student ID', teacher: 'Employee ID', admin: 'Administrator Username' };
-
-    const updateLoginIdLabel = () => {
-        if (!loginRole || !loginIdInput || !loginIdLabel) return;
-        const label = roleLabels[loginRole.value] || 'Student ID';
-        loginIdInput.placeholder = label;
-        loginIdLabel.textContent = label;
-        loginIdInput.type = 'text';
-        loginIdInput.autocomplete = 'username';
-    };
-
-    loginRole?.addEventListener('change', updateLoginIdLabel);
-    updateLoginIdLabel();
-
     const passwordToggle = document.querySelector('[data-password-toggle]');
     const passwordInput = document.getElementById('password');
 

@@ -37,7 +37,7 @@ class ClassroomController extends Controller
     {
         abort_unless($classroom->teacher_id === $request->user()->id, 403);
 
-        return view('classrooms.show', ['portal' => 'teacher', 'classroom' => $classroom, 'preview' => false]);
+        return $this->workspace($request, $classroom, 'teacher');
     }
 
     public function studentIndex(Request $request): View
@@ -60,8 +60,32 @@ class ClassroomController extends Controller
 
     public function studentShow(Request $request, Classroom $classroom): View
     {
-        abort_unless($request->user()->enrollments()->where('classroom_id', $classroom->id)->where('status', 'approved')->exists(), 403);
+        abort_unless($classroom->hasApprovedStudent($request->user()), 403);
 
-        return view('classrooms.show', ['portal' => 'student', 'classroom' => $classroom, 'preview' => false]);
+        return $this->workspace($request, $classroom, 'student');
+    }
+
+    private function workspace(Request $request, Classroom $classroom, string $portal): View
+    {
+        $tab = $request->query('tab');
+        $tab = in_array($tab, ['classwork', 'people'], true) ? $tab : 'stream';
+        $classroom->load('teacher:id,name');
+
+        $posts = match ($tab) {
+            'stream' => $classroom->posts()->with('author:id,name')->latest('id')->paginate(15)->withQueryString(),
+            'classwork' => $classroom->posts()->where('type', 'assignment')
+                ->withCount(['submissions' => function ($query) use ($request, $portal) {
+                    if ($portal === 'student') {
+                        $query->where('student_id', $request->user()->id);
+                    }
+                }])->latest('id')->paginate(15)->withQueryString(),
+            default => null,
+        };
+
+        $members = $tab === 'people'
+            ? $classroom->enrollments()->where('status', 'approved')->with('student:id,name')->oldest('id')->paginate(30)->withQueryString()
+            : null;
+
+        return view('classrooms.workspace', compact('portal', 'classroom', 'tab', 'posts', 'members'));
     }
 }

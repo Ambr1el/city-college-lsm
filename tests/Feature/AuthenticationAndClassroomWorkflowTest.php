@@ -16,10 +16,30 @@ class AuthenticationAndClassroomWorkflowTest extends TestCase
     public function test_login_verifies_credentials_and_database_role(): void
     {
         $student = User::factory()->create(['role' => 'student', 'student_id' => 'TEST-STU-001', 'password' => Hash::make('secure-test-password')]);
-        $this->post('/login', ['login_role' => 'teacher', 'login_id' => 'TEST-STU-001', 'password' => 'secure-test-password'])->assertSessionHasErrors('login_id');
+        $this->post('/login', ['login_id' => 'TEST-STU-001', 'password' => 'wrong-password'])->assertSessionHasErrors('login_id');
         $this->assertGuest();
-        $this->post('/login', ['login_role' => 'student', 'login_id' => 'TEST-STU-001', 'password' => 'secure-test-password'])->assertRedirect(route('student.dashboard'));
+        $this->post('/login', ['login_id' => 'TEST-STU-001', 'password' => 'secure-test-password'])->assertRedirect(route('student.dashboard'));
         $this->assertAuthenticatedAs($student);
+    }
+
+    public function test_teacher_can_sign_in_when_a_student_has_the_same_identifier(): void
+    {
+        User::factory()->create(['role' => 'student', 'student_id' => 'SHARED-ID', 'password' => 'student-password']);
+        $teacher = User::factory()->create(['role' => 'teacher', 'employee_id' => 'SHARED-ID', 'password' => 'teacher-password']);
+
+        $this->post('/login', ['login_id' => 'SHARED-ID', 'password' => 'teacher-password'])
+            ->assertRedirect(route('teacher.dashboard'));
+        $this->assertAuthenticatedAs($teacher);
+    }
+
+    public function test_shared_identifier_and_password_do_not_sign_in_to_an_ambiguous_account(): void
+    {
+        User::factory()->create(['role' => 'student', 'student_id' => 'SHARED-ID', 'password' => 'shared-password']);
+        User::factory()->create(['role' => 'teacher', 'employee_id' => 'SHARED-ID', 'password' => 'shared-password']);
+
+        $this->post('/login', ['login_id' => 'SHARED-ID', 'password' => 'shared-password'])
+            ->assertSessionHasErrors('login_id');
+        $this->assertGuest();
     }
 
     public function test_teacher_can_create_a_persistent_owned_classroom(): void
@@ -36,7 +56,7 @@ class AuthenticationAndClassroomWorkflowTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin', 'username' => 'tidmac', 'student_id' => null, 'password' => Hash::make('admin123')]);
 
-        $this->post('/login', ['login_role' => 'admin', 'login_id' => 'tidmac', 'password' => 'admin123'])
+        $this->post('/login', ['login_id' => 'tidmac', 'password' => 'admin123'])
             ->assertRedirect(route('admin.dashboard'));
         $this->assertAuthenticatedAs($admin);
     }

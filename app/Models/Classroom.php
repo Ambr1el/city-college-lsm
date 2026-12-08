@@ -20,6 +20,16 @@ class Classroom extends Model
         return $this->belongsTo(User::class, 'teacher_id');
     }
 
+    public function posts(): HasMany
+    {
+        return $this->hasMany(ClassroomPost::class);
+    }
+
+    public function hasApprovedStudent(User $student): bool
+    {
+        return $this->enrollments()->whereBelongsTo($student, 'student')->where('status', 'approved')->exists();
+    }
+
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);

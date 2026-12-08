@@ -440,3 +440,30 @@ h1, h2, strong { font-family: 'Manrope', sans-serif; }
     .login-form-column .auth-heading p { font-size: 1.25rem; }
     .login-copyright { margin-top: 30px; }
 }
+
+.classroom-tabs a {
+    border-bottom: 3px solid transparent;
+    color: var(--muted);
+    font-size: .75rem;
+    font-weight: 700;
+    padding: 12px 15px;
+}
+.classroom-tabs a.is-active {
+    border-color: var(--primary-green);
+    color: var(--primary-green);
+}
+.classroom-text { min-width: 0; overflow-wrap: anywhere; }
+.classroom-preserve-lines { white-space: pre-wrap; }
+.classroom-link { color: var(--primary-green); font-weight: 700; text-decoration: underline; }
+.classroom-muted, .classroom-pagination { color: var(--muted); font-size: .83rem; }
+.classroom-submitted { color: var(--primary-green); font-size: .83rem; }
+.classroom-error { color: var(--danger); font-size: .83rem; margin-bottom: 8px; }
+.classroom-label, .classroom-summary { font-weight: 700; }
+.classroom-summary { cursor: pointer; }
+.classroom-spaced { margin-bottom: 16px; }
+.classroom-top-gap { margin-top: 16px; }
+.classroom-code { font-family: monospace; letter-spacing: .12em; }
+.classroom-post-type { background: white; border: 1px solid var(--line); border-radius: 8px; font: inherit; margin-left: 6px; padding: 8px; }
+.classroom-roster { display: grid; gap: 8px; list-style: none; margin: 12px 0; padding: 0; }
+.classroom-choices, .classroom-pagination { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; }
+.classroom-choices { list-style: none; margin-top: 12px; padding: 0; }

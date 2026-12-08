@@ -18,7 +18,7 @@ class LocalTestAccountsSeeder extends Seeder
             throw new RuntimeException('Local test accounts may only be seeded locally.');
         }
         $accounts = [
-            ['role' => 'student', 'name' => 'Alex Rivera', 'email' => 'student@example.test', 'student_id' => 'TEST-STU-001', 'employee_id' => null, 'password' => env('TEST_STUDENT_PASSWORD')],
+            ['role' => 'student', 'name' => 'Student', 'email' => 'student@example.test', 'student_id' => 'TEST-STU-001', 'employee_id' => null, 'password' => env('TEST_STUDENT_PASSWORD')],
             ['role' => 'teacher', 'name' => 'Prof. Mira Santos', 'email' => 'teacher@example.test', 'student_id' => null, 'employee_id' => 'TEST-TCH-001', 'password' => env('TEST_TEACHER_PASSWORD')],
             ['role' => 'admin', 'name' => 'System Administrator', 'username' => 'tidmac', 'email' => 'admin@example.test', 'student_id' => null, 'employee_id' => null, 'password' => env('TEST_ADMIN_PASSWORD')],
         ];

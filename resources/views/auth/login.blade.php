@@ -28,18 +28,8 @@
         <form class="auth-form" method="POST" action="{{ route('login') }}">
             @csrf
             <div class="field-group">
-                <label for="login-role">User type</label>
-                <select id="login-role" name="login_role" @error('login_role') aria-invalid="true" aria-describedby="login-role-error" @enderror required autofocus>
-                    <option value="" disabled @selected(! old('login_role'))>Select user type</option>
-                    <option value="student" @selected(old('login_role') === 'student')>Student</option>
-                    <option value="teacher" @selected(old('login_role') === 'teacher')>Teacher</option>
-                    <option value="admin" @selected(old('login_role') === 'admin')>Administrator</option>
-                </select>
-                @error('login_role') <small class="field-error" id="login-role-error">{{ $message }}</small> @enderror
-            </div>
-            <div class="field-group">
-                <label for="login-id" data-login-id-label>Student ID</label>
-                <input id="login-id" name="login_id" type="text" value="{{ old('login_id') }}" autocomplete="username" placeholder="Student ID" data-login-id-input @error('login_id') aria-invalid="true" aria-describedby="login-id-error" @enderror required>
+                <label for="login-id">Username, Employee ID, or Student ID</label>
+                <input id="login-id" name="login_id" type="text" value="{{ old('login_id') }}" autocomplete="username" @error('login_id') aria-invalid="true" aria-describedby="login-id-error" @enderror required autofocus>
                 @error('login_id') <small class="field-error" id="login-id-error">{{ $message }}</small> @enderror
             </div>
 

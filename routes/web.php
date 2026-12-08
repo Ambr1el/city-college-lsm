@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\StudentAccountController;
 use App\Http\Controllers\Admin\TeacherAccountController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ClassroomController;
+use App\Http\Controllers\ClassroomPostController;
 use App\Http\Controllers\Dev\PortalPreviewController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\Teacher\DashboardController as TeacherDashboardController;
@@ -27,6 +28,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/classrooms/join', [ClassroomController::class, 'join'])->name('classrooms.join');
         Route::post('/classrooms/{classroom}/join', [EnrollmentController::class, 'store'])->name('classrooms.enroll');
         Route::get('/classrooms/{classroom}', [ClassroomController::class, 'studentShow'])->name('classrooms.show');
+        Route::post('/classrooms/{classroom}/posts', [ClassroomPostController::class, 'store'])->name('classrooms.posts.store');
+        Route::get('/classrooms/{classroom}/assignments/{post}', [ClassroomPostController::class, 'show'])->scopeBindings()->name('classrooms.assignments.show');
+        Route::put('/classrooms/{classroom}/assignments/{post}/submission', [ClassroomPostController::class, 'submit'])->scopeBindings()->name('classrooms.assignments.submit');
         Route::view('/messages', 'messages.index', ['portal' => 'student', 'preview' => false])->name('messages');
     });
 
@@ -36,13 +40,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/classrooms/create', [ClassroomController::class, 'create'])->name('classrooms.create');
         Route::post('/classrooms', [ClassroomController::class, 'store'])->name('classrooms.store');
         Route::get('/classrooms/{classroom}', [ClassroomController::class, 'teacherShow'])->name('classrooms.show');
+        Route::post('/classrooms/{classroom}/posts', [ClassroomPostController::class, 'store'])->name('classrooms.posts.store');
+        Route::get('/classrooms/{classroom}/assignments/{post}', [ClassroomPostController::class, 'show'])->scopeBindings()->name('classrooms.assignments.show');
         Route::get('/joining-requests', [EnrollmentController::class, 'index'])->name('requests');
         Route::patch('/joining-requests/{enrollment}', [EnrollmentController::class, 'update'])->name('requests.update');
         Route::view('/messages', 'messages.index', ['portal' => 'teacher', 'preview' => false])->name('messages');
-        Route::view('/assignments', 'teacher.assignments.index', ['portal' => 'teacher', 'preview' => false])->name('assignments');
-        Route::view('/assignments/create', 'teacher.assignments.create', ['portal' => 'teacher', 'preview' => false])->name('assignments.create');
-        Route::view('/assignments/{assignment}/submissions', 'teacher.assignments.submissions', ['portal' => 'teacher', 'preview' => false])->name('assignments.submissions');
-        Route::view('/assignments/{assignment}', 'teacher.assignments.show', ['portal' => 'teacher', 'preview' => false])->name('assignments.show');
+        Route::get('/assignments', [ClassroomPostController::class, 'index'])->name('assignments');
+        Route::redirect('/assignments/create', '/teacher/assignments#new-assignment')->name('assignments.create');
+        Route::get('/assignments/{assignment}/submissions', [ClassroomPostController::class, 'open'])->whereNumber('assignment')->name('assignments.submissions');
+        Route::get('/assignments/{assignment}', [ClassroomPostController::class, 'open'])->whereNumber('assignment')->name('assignments.show');
     });
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {

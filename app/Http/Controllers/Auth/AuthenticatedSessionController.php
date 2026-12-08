@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -20,22 +22,30 @@ class AuthenticatedSessionController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['login_role' => ['required', 'in:student,teacher,admin'], 'login_id' => ['required', 'string', 'max:255'], 'password' => ['required', 'string'], 'remember' => ['nullable', 'boolean']]);
-        $key = Str::transliterate(Str::lower($validated['login_role'].'|'.$validated['login_id']).'|'.$request->ip());
+        $validated = $request->validate(['login_id' => ['required', 'string', 'max:255'], 'password' => ['required', 'string'], 'remember' => ['nullable', 'boolean']]);
+        $key = Str::transliterate(Str::lower($validated['login_id']).'|'.$request->ip());
         if (RateLimiter::tooManyAttempts($key, 5)) {
             throw ValidationException::withMessages(['login_id' => 'Too many login attempts. Try again in '.RateLimiter::availableIn($key).' seconds.']);
         }
-        $identifier = match ($validated['login_role']) {
-            'student' => 'student_id', 'teacher' => 'employee_id', 'admin' => 'username'
-        };
-        if (! Auth::attempt([$identifier => $validated['login_id'], 'role' => $validated['login_role'], 'password' => $validated['password']], $request->boolean('remember'))) {
+        $loginId = $validated['login_id'];
+        $candidates = User::where(['role' => 'student', 'student_id' => $loginId])
+            ->orWhere(['role' => 'teacher', 'employee_id' => $loginId])
+            ->orWhere(['role' => 'admin', 'username' => $loginId])
+            ->get();
+
+        if ($candidates->count() > 1) {
+            $candidates = $candidates->filter(fn (User $user): bool => Hash::check($validated['password'], $user->password));
+        }
+
+        $user = $candidates->count() === 1 ? $candidates->first() : null;
+        if (! Auth::attempt(['id' => $user?->id, 'password' => $validated['password']], $request->boolean('remember'))) {
             RateLimiter::hit($key, 60);
-            throw ValidationException::withMessages(['login_id' => 'The selected role or account credentials are invalid.']);
+            throw ValidationException::withMessages(['login_id' => 'The username or ID and password did not match an account.']);
         }
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
-        return redirect()->intended(route($validated['login_role'].'.dashboard'));
+        return redirect()->intended(route($request->user()->role.'.dashboard'));
     }
 
     public function destroy(Request $request): RedirectResponse
